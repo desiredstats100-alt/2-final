@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Products – Greenfield Local Hub</title>
+
+    <!-- I'm linking my global styles first, then the products-specific CSS which includes
+         the cart drawer and checkout modal styles all in one file -->
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/products.css">
+</head>
+
+<body>
+
+    <!-- I wrap the entire page in .page-wrap so I can control the max-width
+     and centre the layout from my global stylesheet -->
+    <div class="page-wrap">
+
+        <!-- =====================================================
+         NAVBAR
+         I built this navbar to sit at the top of every page.
+         I added the cart toggle button inside the header so
+         it's always visible and aligned to the right of the nav links.
+    ====================================================== -->
+        <header class="navbar">
+
+            <!-- My logo image — I'm using an Unsplash farm photo as a placeholder
+             until I get the real Greenfield logo -->
+            <div class="logo-badge">
+                <img src="https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=80&q=80"
+                    alt="Logo">
+            </div>
+
+            <!-- I list the main nav links here. I add the "active" class to whichever
+             page the user is currently on so it gets highlighted in the CSS -->
+            <nav id="main-nav"></nav>
+
+            <!-- This is my cart icon button. When clicked it calls toggleCart() in my JS
+             which slides in the cart drawer from the right.
+             The cartBadge span shows how many items are in the basket —
+             my JS updates this number every time a product is added or removed -->
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <button class="cart-toggle" onclick="toggleCart()" aria-label="Open cart">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
+                        <line x1="3" y1="6" x2="21" y2="6" />
+                        <path d="M16 10a4 4 0 01-8 0" />
+                    </svg>
+                    <span class="cart-badge" id="cartBadge">0</span>
+                </button>
+
+                <!-- Profile Avatar with Dropdown -->
+                <div style="position: relative;">
+                    <div id="profile-avatar" onclick="toggleProfileMenu()" style="
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #379f3b;
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+        ">?</div>
+
+                    <!-- Dropdown Menu -->
+                    <!-- Dropdown Menu -->
+                    <div id="profile-dropdown" style="
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 50px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    min-width: 200px;
+    z-index: 999;
+    overflow: hidden;
+">
+                        <!-- User Info Header -->
+                        <div style="
+        padding: 15px;
+        background: #379f3b;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    ">
+                            <div style="
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: white;
+            color: #379f3b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+        " id="dropdown-initials">?</div>
+                            <div>
+                                <div id="dropdown-email" style="
+                font-size: 12px;
+                color: white;
+                max-width: 140px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            "></div>
+                            </div>
+                        </div>
+
+                        <!-- Logout Button -->
+                        <div onclick="logout()" style="
+        padding: 12px 15px;
+        cursor: pointer;
+        color: #e53935;
+        font-weight: 600;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: background 0.2s;
+    " onmouseover="this.style.background='#fff5f5'" onmouseout="this.style.background='white'">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e53935"
+                                stroke-width="2">
+                                <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
+                                <polyline points="16 17 21 12 16 7" />
+                                <line x1="21" y1="12" x2="9" y2="12" />
+                            </svg>
+                            Logout
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- =====================================================
+         HERO BANNER
+         I use a full-width farm photo here to set the mood
+         for the shop page. The overlay div lets me place text
+         on top of the image while keeping it readable.
+    ====================================================== -->
+        <section class="shop-hero">
+            <img src="https://images.unsplash.com/photo-1488459716781-31db52582fe9?auto=format&fit=crop&w=1400&q=85"
+                alt="Farm market">
+            <div class="shop-hero-overlay">
+                <div>
+                    <h1>Farm Fresh Shop</h1>
+                    <p>Sourced directly from local farmers — delivered to your door</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================
+         SHOP LAYOUT
+         I use a flex container here with the sidebar on the
+         left and the product grid on the right. On mobile
+         my CSS stacks them vertically.
+    ====================================================== -->
+        <div class="shop-wrap">
+
+            <!-- =====================================================
+             SIDEBAR — FILTERS
+             I built all the filters here. My products.js reads
+             the values from these inputs and hides/shows cards
+             in real time using the filterCards() function.
+        ====================================================== -->
+            <aside class="sidebar">
+
+                <!-- Live search — I listen for the "input" event in JS and filter
+                 cards by matching the typed text against each card's data-name attribute -->
+                <input type="text" id="search" placeholder="Search products...">
+
+                <!-- Category filter buttons — each button has a data-cat attribute that
+                 my JS uses to match against each product card's data-cat attribute.
+                 "all" shows every product regardless of category -->
+                <div class="sb-title">Categories</div>
+                <div id="cat-buttons"></div>
+           
+                <div class="sb-gap">
+                    <div class="sb-title">Price Range</div>
+                    <p class="price-val">Up to <strong id="priceVal">£20.00</strong></p>
+                    <input type="range" id="priceRange" min="1" max="20" value="20" step="0.5">
+                    <div class="price-minmax"><span>£1</span><span>£20</span></div>
+                </div>
+
+                <!-- In-stock checkbox — when checked, my JS hides any cards
+                 with data-stock="out" so only available products show -->
+                <label class="stock-label">
+                    <input type="checkbox" id="stockOnly"> In stock only
+                </label>
+
+            </aside>
+
+            <!-- =====================================================
+             MAIN PRODUCT AREA
+             This is where all my product cards live, grouped
+             into category sections. The top bar shows how many
+             products are currently visible and lets the user sort them.
+        ====================================================== -->
+            <main class="main">
+
+                <!-- Top bar — my JS updates the count text as filters change.
+                 The sort dropdown reorders the cards in the DOM when changed -->
+                <div class="top-bar">
+                    <span id="count">Showing 24 products</span>
+                    <select id="sort">
+                        <option value="">Featured</option>
+                        <option value="price-asc">Price: Low to High</option>
+                        <option value="price-desc">Price: High to Low</option>
+                        <option value="az">Name: A–Z</option>
+                    </select>
+                </div>
+
+                <p class="no-results" id="empty">No products match your filters.</p>
+
+               <div id="products-container"></div>
+
+            </main>
+        </div>
+
+    </div><!-- end .page-wrap -->
+
+    <!-- =====================================================
+     FOOTER
+     I split the footer into three columns using flex in
+     my CSS: brand info, quick links and contact details.
+====================================================== -->
+    <footer>
+        <div class="footer-col">
+            <h3>Greenfield Local Hub</h3>
+            <p>Connecting our community with fresh, local farm products.</p>
+        </div>
+        <div class="footer-col">
+            <h4>Quick Links</h4>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="products.html">Farm Shop</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Contact</h4>
+            <p>Greenfeildlocalhub@gmail.com</p>
+            <p>+44 123 456 7890</p>
+            <p>Greenfield Community Market</p>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 Greenfield Local Hub • Supporting Local Farms</p>
+        </div>
+    </footer>
+
+    <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+    <aside class="cart-drawer" id="cartDrawer">
+
+        <div class="cart-header">
+            <h2>Your Basket</h2>
+            <!-- I use a plain × character instead of an icon so there
+             are no extra dependencies just for a close button -->
+            <button class="cart-close" onclick="toggleCart()">✕</button>
+        </div>
+
+        <!-- I show this empty state by default and my JS hides it
+         as soon as the first item is added to the basket -->
+        <div class="cart-empty" id="cartEmpty">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"
+                stroke-linecap="round" stroke-linejoin="round" opacity="0.35">
+                <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <path d="M16 10a4 4 0 01-8 0" />
+            </svg>
+            <p>Your basket is empty</p>
+            <span>Add some fresh produce to get started</span>
+        </div>
+
+        <!-- My JS writes cart item HTML into this div every time the cart state changes -->
+        <div class="cart-items" id="cartItems"></div>
+
+        <!-- I hide this footer until at least one item is in the cart.
+         "Proceed to Checkout" triggers openCheckout() in my JS which
+         builds and shows the 3-step checkout modal -->
+        <div class="cart-footer" id="cartFooter" style="display:none">
+            <div class="cart-subtotal">
+                <span>Subtotal</span>
+                <!-- My JS recalculates and updates this total on every cart change -->
+                <strong id="cartTotal">£0.00</strong>
+            </div>
+            <p class="cart-note">Delivery calculated at checkout</p>
+            <button class="checkout-btn">Proceed to Checkout →</button>
+            <button class="continue-btn" onclick="toggleCart()">Continue Shopping</button>
+        </div>
+
+    </aside>
+
+    <!-- =====================================================
+     JAVASCRIPT
+     I load my JS at the very bottom of the body so that
+     all the HTML elements already exist in the DOM when
+     the script runs. This means querySelectorAll(".card")
+     will find all the product cards immedidately.
+====================================================== -->
+    <script src="js/products.js"></script>
+    <script>
+(function buildNav() {
+    const email = localStorage.getItem("userEmail");
+    const role  = localStorage.getItem("userRole");
+    const nav   = document.getElementById("main-nav");
+    const page  = location.pathname.split("/").pop() || "index.html";
+
+    function a(href, label) {
+        return '<a href="' + href + '"' + (page === href ? ' class="active"' : '') + '>' + label + '</a>';
+    }
+
+    function avatarHTML() {
+        const initials = email.substring(0, 2).toUpperCase();
+        return '<div style="position:relative">'
+            + '<div id="nav-avatar" onclick="toggleNavMenu()" style="width:38px;height:38px;border-radius:50%;background:#379f3b;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;cursor:pointer;border:2px solid rgba(255,255,255,0.35)">' + initials + '</div>'
+            + '<div id="nav-dropdown" style="display:none;position:absolute;right:0;top:48px;background:#fff;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.14);min-width:200px;z-index:999;overflow:hidden">'
+            + '<div style="padding:14px 15px;background:#379f3b;display:flex;align-items:center;gap:10px">'
+            + '<div style="width:34px;height:34px;border-radius:50%;background:#fff;color:#379f3b;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px">' + initials + '</div>'
+            + '<div style="font-size:12px;color:#fff;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + email + '</div>'
+            + '</div>'
+            + '<div onclick="navLogout()" style="padding:12px 15px;cursor:pointer;color:#e53935;font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px" onmouseover="this.style.background=\'#fff5f5\'" onmouseout="this.style.background=\'#fff\'">'
+            + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e53935" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>'
+            + ' Logout</div></div></div>';
+    }
+
+    if (!email) {
+        nav.innerHTML = a("index.html","Home") + a("products.html","Products") + a("contact.html","Contact") + a("login.html","Login") + a("signup.html","Sign Up");
+    } else if (role === "producer") {
+        nav.innerHTML = a("index.html","Home") + a("products.html","Products") + a("contact.html","Contact") + a("dashboard.html","Dashboard") + avatarHTML();
+    } else {
+        nav.innerHTML = a("index.html","Home") + a("products.html","Products") + a("contact.html","Contact") + avatarHTML();
+    }
+})();
+
+function toggleNavMenu() {
+    const d = document.getElementById("nav-dropdown");
+    if (d) d.style.display = d.style.display === "none" ? "block" : "none";
+}
+function navLogout() {
+    localStorage.removeItem("userEmail");
+    localStorage.removeItem("userRole");
+    window.location.href = "login.html";
+}
+document.addEventListener("click", function(e) {
+    const av = document.getElementById("nav-avatar");
+    const dd = document.getElementById("nav-dropdown");
+    if (av && dd && !av.contains(e.target) && !dd.contains(e.target)) dd.style.display = "none";
+});
+
+
+
+        const email = localStorage.getItem('userEmail');
+        if (email) {
+            const initials = email.substring(0, 2).toUpperCase();
+            document.getElementById('profile-avatar').textContent = initials;
+            document.getElementById('dropdown-email').textContent = email;
+            document.getElementById('dropdown-initials').textContent = initials;
+        }
+        // Toggle dropdown
+        function toggleProfileMenu() {
+            const dropdown = document.getElementById('profile-dropdown');
+            dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function (e) {
+            const avatar = document.getElementById('profile-avatar');
+            const dropdown = document.getElementById('profile-dropdown');
+            if (!avatar.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.style.display = 'none';
+            }
+        });
+
+        // Logout function
+        function logout() {
+            localStorage.removeItem('userEmail');
+            window.location.href = 'login.html';
+        }
+    </script>
+    <script>
+        async function loadProducts() {
+    try {
+        const res = await fetch('http://localhost:3000/products');
+        const products = await res.json();
+        renderProducts(products);
+    } catch (err) {
+        console.error('Failed to load products:', err);
+    }
+}
+
+function renderProducts(products) {
+    // Group by category
+    const grouped = {};
+    products.forEach(function(p) {
+        if (!grouped[p.category]) grouped[p.category] = [];
+        grouped[p.category].push(p);
+    });
+
+    renderCategories(products, grouped);
+
+    const container = document.getElementById('products-container');
+    container.innerHTML = '';
+
+    const categoryLabels = {
+        'vegetables' : 'Vegetables',
+        'fruit'      : 'Fruit',
+        'meat'       : 'Meat',
+        'dairy-eggs' : 'Dairy & Eggs',
+        'pantry'     : 'Pantry'
+    };
+
+    const categorySubs = {
+        'vegetables' : 'Locally Grown',
+        'fruit'      : 'Fresh & Seasonal',
+        'meat'       : 'British Farms',
+        'dairy-eggs' : 'Farm Fresh',
+        'pantry'     : 'Store Cupboard'
+    };
+
+    Object.keys(grouped).forEach(function(cat) {
+        const items = grouped[cat];
+        const label = categoryLabels[cat] || cat;
+        const sub   = categorySubs[cat]   || '';
+
+        var cards = '';
+        items.forEach(function(p) {
+            const stock      = p.quantity > 0 ? 'in' : 'out';
+            const stockLabel = p.quantity > 0 ? 'In Stock' : 'Out of Stock';
+            const searchName = p.name.toLowerCase();
+
+            cards += `
+                <div class="card" 
+                    data-id="${p._id}"
+                    data-cat="${label}" 
+                    data-price="${p.price}" 
+                    data-stock="${stock}" 
+                    data-name="${searchName}">
+                    <img src="${p.image}" alt="${p.name}">
+                    <div class="card-body">
+                        <div class="card-cat">${label}</div>
+                        <span class="badge ${stock}">${stockLabel}</span>
+                        <h3>${p.name}</h3>
+                        <p class="card-desc">${p.description}</p>
+                        <div class="card-foot">
+                            <div class="card-price">£${p.price.toFixed(2)} <span>/ ${p.unit}</span></div>
+                            <button class="add-btn" onclick="addCart(this)" ${stock === 'out' ? 'disabled' : ''}>
+                                ${stock === 'out' ? 'Out of Stock' : 'Add to Cart'}
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+        });
+
+        container.innerHTML += `
+            <div class="cat-section">
+                <div class="cat-title">
+                    <h2>${label}</h2>
+                    <div class="line"></div>
+                    <span class="sub">${sub}</span>
+                </div>
+                <div class="grid">${cards}</div>
+            </div>`;
+    });
+
+    // Reinitialise filter cards after dynamic render
+    cards    = document.querySelectorAll(".card");
+    sections = document.querySelectorAll(".cat-section");
+    filterCards();
+}
+
+function renderCategories(products, grouped) {
+    const categoryLabels = {
+        'vegetables' : 'Vegetables',
+        'fruit'      : 'Fruit',
+        'meat'       : 'Meat',
+        'dairy-eggs' : 'Dairy & Eggs',
+        'pantry'     : 'Pantry'
+    };
+
+    const sidebar = document.getElementById('cat-buttons');
+    let html = `<button class="cat-btn active" data-cat="all">All Products <span>${products.length}</span></button>`;
+
+    Object.keys(grouped).forEach(function(cat) {
+        const label = categoryLabels[cat] || cat;
+        html += `<button class="cat-btn" data-cat="${label}">${label} <span>${grouped[cat].length}</span></button>`;
+    });
+
+    sidebar.innerHTML = html;
+
+    // Re-attach click events
+    document.querySelectorAll('.cat-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.cat-btn').forEach(function(b){ b.classList.remove('active'); });
+            this.classList.add('active');
+            selectedCat = this.getAttribute('data-cat');
+            filterCards();
+        });
+    });
+}
+
+// Call on page load
+loadProducts();
+    </script>
+
+<script>
+async function buy(item) {
+  const email = localStorage.getItem("userEmail");
+
+  const res = await fetch("http://localhost:3000/buy", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, item })
+  });
+
+  const data = await res.json();
+  alert(data.message);
+}
+</script>
+
+</body>
+
+</html>
